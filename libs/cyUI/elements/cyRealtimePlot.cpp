@@ -3,25 +3,18 @@
 #include <implot.h>
 #include <cmath>
 
-CyRealtimePlot::CyRealtimePlot()
-{
-
-}
-
-CyRealtimePlot::CyRealtimePlot(std::string yl, std::string xl, std::string tit)
+CyRealtimePlot::CyRealtimePlot(std::string name, std::string yl, std::string xl)
 {
   ylabel = yl;
   xlabel = xl;
-  title = tit;
+  title = name + " " + ylabel + "/" + xlabel;
+  initialSize = ImVec2(270, 260);
   data.AddPoint(0.0f, 0.0f);
 }
 
 CYRETCODE CyRealtimePlot::update()
 {
   CYRETCODE r = CYRETCODE::OK;
-
-  ImGui::SetNextWindowSize(ImVec2(270, 260));
-  ImGui::Begin((title + " " + ylabel + "/" + xlabel).c_str());
 
   ImGui::SetNextItemWidth(-1);
   ImGui::SliderFloat("##Range",&range,1,30,"%.1f s");
@@ -39,8 +32,6 @@ CYRETCODE CyRealtimePlot::update()
   ImGui::TextColored(ImVec4(0.0f, 1.0f, 1.0f, 0.7f), "Min: %.3f ", ymin);
   ImGui::SameLine();
   ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "Act: %.4f", data.Data[data.Data.size()-1].y);
-
-  ImGui::End();
 
   return r;
 }

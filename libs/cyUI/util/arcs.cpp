@@ -7,6 +7,8 @@
 #include <string>
 #include <sstream>
 
+// TODO: Use custom poly instead of thick line
+
 ImColor lerp2color(ImColor c1, ImColor c2, float fact)
 {
   return ImColor(
@@ -147,9 +149,20 @@ void numeratedArc(float radius, float thickness,
         sinf(angle) * (radius - tickheight) + (absToRel(center).y)
       );
 
+
       if (tpos.x > absToRel(center).x)
       {
-        tpos.x -= ImGui::CalcTextSize(text.c_str()).x;
+        if (std::abs(tpos.x - absToRel(center).x) < 30.0f)
+        {
+          tpos.x -= ImGui::CalcTextSize(text.c_str()).x / 2.0f;
+        } else {
+          tpos.x -= ImGui::CalcTextSize(text.c_str()).x;
+        }
+      } else {
+        if (std::abs(tpos.x - absToRel(center).x) < 30.0f)
+        {
+          tpos.x -= ImGui::CalcTextSize(text.c_str()).x / 2.0f;
+        }
       }
 
       ImGui::SetCursorPos(tpos);

@@ -200,95 +200,6 @@ target_link_libraries(implot3d PUBLIC
     imgui
 )
 
-# include(FindGLUT)
-
-# find_package(GLUT REQUIRED)
-
-# if (${GLUT_FOUND})
-#     message(STATUS "GLUT Found")
-# endif()
-
-# include_directories( ${GLUT_INCLUDE_DIRS} )
-
-# link_libraries( ${GLUT_LIBRARIES} )
-
-# message(STATUS "GLUT inc: ${GLUT_INCLUDE_DIRS}")
-# message(STATUS "GLUT lib: ${GLUT_LIBRARIES}")
-
-
-# Download mathgl
-set(MATHGL_DIR ${CMAKE_SOURCE_DIR}/vendor/mathgl)
-set(MATHGL_BUILD_DIR ${CMAKE_BINARY_DIR}/vendor/mathgl)
-
-set(enable-qt OFF CACHE BOOL "" FORCE)
-set(enable-glut ON)
-set(enable-glut ON CACHE BOOL "" FORCE)
-set(enable-openmp OFF CACHE BOOL "" FORCE)
-set(MGL_USE_LIBINTL OFF)
-set(USE_GETTEXT OFF)
-set(MGL_USE_LIBINTL OFF CACHE BOOL "" FORCE)
-set(USE_GETTEXT OFF CACHE BOOL "" FORCE)
-
-file(READ ${MATHGL_DIR}/CMakeLists.txt MGL_CMAKE)
-string(REPLACE "add_subdirectory( examples )" "" MGL_CMAKE "${MGL_CMAKE}")
-file(WRITE ${MATHGL_DIR}/CMakeLists.txt "${MGL_CMAKE}")
-
-message(STATUS "MGL_USE_LIBINTL = ${MGL_USE_LIBINTL}")
-message(STATUS "USE_GETTEXT = ${USE_GETTEXT}")
-
-# get_property(allTargets DIRECTORY ${MATHGL_DIR} PROPERTY BUILDSYSTEM_TARGETS)
-# message(STATUS "MathGL targets: ${allTargets}")
-
-# set_target_properties(mgl_translations PROPERTIES
-#   EXCLUDE_FROM_ALL TRUE
-#   EXCLUDE_FROM_DEFAULT_BUILD TRUE
-# )
-
-add_subdirectory(${MATHGL_DIR})
-
-# if (NOT EXISTS ${MATHGL_DIR}/src/base.cpp)
-#   set(FETCHCONTENT_QUIET FALSE)
-#   message(STATUS "Downloading mathgl")
-#   set(enable-qt OFF CACHE BOOL "" FORCE)
-#   # set(enable-glut OFF CACHE BOOL "" FORCE)
-#   # set(enable-openmp OFF CACHE BOOL "" FORCE)
-#   set(MGL_USE_LIBINTL OFF)
-#   set(USE_GETTEXT OFF)
-#   set(MGL_USE_LIBINTL OFF CACHE BOOL "" FORCE)
-#   set(USE_GETTEXT OFF CACHE BOOL "" FORCE)
-#   FetchContent_Declare(
-#       mathgl
-#       URL https://pilotfiber.dl.sourceforge.net/project/mathgl/mathgl/mathgl%208.0/mathgl-8.0.3.tar.gz?viasf=1
-#       URL_HASH SHA1=b08cdf5aaa195f9113f84c6d858a76430cd7f4da
-#       SOURCE_DIR ${CMAKE_SOURCE_DIR}/vendor/mathgl
-#       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-#   )
-#   FetchContent_GetProperties(mathgl)
-#   if(NOT mathgl_POPULATED)
-#       FetchContent_Populate(mathgl)
-#       file(READ ${mathgl_SOURCE_DIR}/CMakeLists.txt MGL_CMAKE)
-#       string(REPLACE "add_subdirectory( examples )" "" MGL_CMAKE "${MGL_CMAKE}")
-#       file(WRITE ${mathgl_SOURCE_DIR}/CMakeLists.txt "${MGL_CMAKE}")
-#   endif()
-#   message(STATUS "MGL_USE_LIBINTL = ${MGL_USE_LIBINTL}")
-#   message(STATUS "USE_GETTEXT = ${USE_GETTEXT}")
-#   add_subdirectory(${mathgl_SOURCE_DIR} ${mathgl_BINARY_DIR})
-#   if(TARGET mgl_translations)
-#     set_target_properties(mgl_translations PROPERTIES
-#         EXCLUDE_FROM_ALL TRUE
-#         EXCLUDE_FROM_DEFAULT_BUILD TRUE
-#     )
-#   endif()
-#   get_property(allTargets DIRECTORY ${mathgl_SOURCE_DIR} PROPERTY BUILDSYSTEM_TARGETS)
-#   message(STATUS "MathGL targets: ${allTargets}")
-#   set(MATHGL_DIR ${mathgl_SOURCE_DIR})
-#   # set(FETCHCONTENT_QUIET TRUE)
-# else()
-#   message(STATUS "Using local mathgl")
-# endif()
-
-include_directories(${MATHGL_BUILD_DIR}/include)
-include_directories(${MATHGL_DIR}/include)
 
 file(GLOB_RECURSE CYUI_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/libs/cyUI/*.cpp )
 
@@ -318,8 +229,6 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     raylib_cpp
     imgui
     rlimgui
-    mgl
-    mgl-glut
     cyUI
 )
 

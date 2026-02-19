@@ -1,90 +1,49 @@
 #include "cyUI.h"
-// #include "elements/cyElement.h"
-#include "elements/cyMenuBar.h"
+#include "elements/cy3DView.h"
+#include "elements/cyElement.h"
+#include "elements/cyGauge.h"
+#include "elements/cySerialMenuBar.h"
 #include "elements/cyRealtimePlot.h"
-#include "imgui.h"
-#include "serial_cpp/serial.h"
-// #include <memory>
+#include <imgui.h>
+#include <serial_cpp/serial.h>
 
 CyUI::CyUI()
 {
-  menubar = CyMenubar();
-  // elements.push_back(std::make_unique<CyMenubar>());
-  vel.setMax(120.0f);
-  spectr.setPos(ImVec2(5, 585));
-}
-
-CYRETCODE CyUI::update()
-{
-  CYRETCODE r = CYRETCODE::OK;
-  if (portsInfo.size() <= 1 && !noPortsCont)
-  {
-    ImGui::OpenPopup("Warning");
-  }
-
-  if (ImGui::BeginPopupModal("Warning", NULL, ImGuiWindowFlags_AlwaysAutoResize))
-  {
-    ImGui::Text("No active serial devices detected\nContinue?");
-
-    if (ImGui::Button("OK"))
-    {
-      noPortsCont = true;
-      ImGui::CloseCurrentPopup();
-    }
-    
-    ImGui::SameLine();
-    if (ImGui::Button("Re-Scan"))
-    {
-      r = CYRETCODE::NO_PORTS;
-      ImGui::CloseCurrentPopup();
-    }
-
-    ImGui::EndPopup();
-  }
-
-  return r;
+  menubar = CySerialMenubar();
 }
 
 std::vector<CYRETCODE> CyUI::updateAll()
 {
   std::vector<CYRETCODE> rs;
-  rs.push_back(update());
-  // for (auto& e : elements)
-  // {
-  //   rs.push_back(e->update());
-  // }
-  rs.push_back(menubar.update());
-  rs.push_back(umpp.update());
-  rs.push_back(npixx.update());
-  rs.push_back(npixy.update());
-  rs.push_back(vel.update());
-  rs.push_back(intens.update());
-  rs.push_back(spectr.update());
-  rs.push_back(temp.update());
-  // if (nf % 10 == 0)
-  // {
-    rs.push_back(surf.update());
-    rs.push_back(specsurf.update());
-  //   nf = 1;
-  // }
-  // nf++;
-  rs.push_back(quant.update());
+  rs.push_back(menubar.render());
+  for (auto& e : elements)
+  {
+    rs.push_back(e.second->render());
+  }
   return rs;
 }
 
-void CyUI::setSerialDevicesInfo(std::vector<serial_cpp::PortInfo> ports)
+void CyUI::addElement(std::string name, CyElement* ce)
 {
-  portsInfo = ports;
-  serial_cpp::PortInfo demop;
-  demop.port = "demo";
-  demop.description = "Demo";
-  demop.hardware_id = "n/a";
-  portsInfo.push_back(demop);
-  menubar.setDevices(portsInfo);
+  elements[name] = ce;
 }
 
-void CyUI::setSerialP(serial_cpp::Serial* sp)
+CyElement* CyUI::getElement(std::string name)
 {
-  serialp = sp;
-  menubar.setSerialP(sp);
+  return elements[name];
+}
+
+CyRealtimePlot* CyUI::getRTPlot(std::string name)
+{
+  return dynamic_cast<CyRealtimePlot*>(elements[name]);
+}
+
+CyGauge* CyUI::getGauge(std::string name)
+{
+  return dynamic_cast<CyGauge*>(elements[name]);
+}
+
+Cy3DView* CyUI::get3DView(std::string name)
+{
+  return dynamic_cast<Cy3DView*>(elements[name]);
 }
