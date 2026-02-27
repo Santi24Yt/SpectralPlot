@@ -4,6 +4,11 @@
 #include <unordered_map>
 #include "cyRETCODE.h"
 #include "elements/cyElement.h"
+#include "elements/cyBar.h"
+#include "elements/cyRollPlot.h"
+#include "elements/cySpectralPlot.h"
+#include "elements/cyEmpty.h"
+#include "elements/cyRaySurf.h"
 #include "elements/cyGauge.h"
 #include "elements/cySerialMenuBar.h"
 #include "elements/cyRealtimePlot.h"
@@ -24,6 +29,10 @@ class CyUI
     CyRealtimePlot* getRTPlot(std::string name);
     CyGauge* getGauge(std::string name);
     Cy3DView* get3DView(std::string name);
+    CyBar* getBar(std::string name);
+    CyRollPlot* getRollPlot(std::string name);
+    CySpectralPlot* getSpectralPlot(std::string name);
+    CyEmpty* getEmpty(std::string name);
 
   private:
     std::unordered_map<std::string, CyElement*> elements;

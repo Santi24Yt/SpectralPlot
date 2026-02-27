@@ -27,7 +27,7 @@ Winp createWindow(int w, int h, std::string title, int fps, unsigned int flags)
 void startFrame(Winp win)
 {
   win->BeginDrawing();
-  win->ClearBackground(raylib::Color::White());
+  win->ClearBackground(raylib::Color::Black());
   rlImGuiBegin();
 }
 

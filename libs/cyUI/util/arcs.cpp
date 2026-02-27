@@ -6,18 +6,9 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include "colors.h"
 
 // TODO: Use custom poly instead of thick line
-
-ImColor lerp2color(ImColor c1, ImColor c2, float fact)
-{
-  return ImColor(
-    (1.0f - fact)*c1.Value.x  +  fact*c2.Value.x,
-    (1.0f - fact)*c1.Value.y  +  fact*c2.Value.y,
-    (1.0f - fact)*c1.Value.z  +  fact*c2.Value.z,
-    (1.0f - fact)*c1.Value.w  +  fact*c2.Value.w
-  );
-}
 
 void gradientArc2col(float radius, float thickness,
                  float angleini, float anglefin,

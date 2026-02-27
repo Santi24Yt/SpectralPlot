@@ -1,28 +1,14 @@
 #include "cySpectralPlot.h"
 #include "imgui.h"
 #include "implot.h"
+#include "util/colors.h"
 
-CySpectralPlot::CySpectralPlot()
-{
-
-}
-
-CySpectralPlot::CySpectralPlot(std::string yl, std::string xl, std::string tit)
+CySpectralPlot::CySpectralPlot(std::string name, std::string yl, std::string xl)
 {
   ylabel = yl;
   xlabel = xl;
-  title = tit;
+  title = name + " " + ylabel + "/" + xlabel;
   data.reserve(2048);
-}
-
-ImColor lerp2color(ImColor c1, ImColor c2, float fact)
-{
-  return ImColor(
-    (1.0f - fact)*c1.Value.x  +  fact*c2.Value.x,
-    (1.0f - fact)*c1.Value.y  +  fact*c2.Value.y,
-    (1.0f - fact)*c1.Value.z  +  fact*c2.Value.z,
-    (1.0f - fact)*c1.Value.w  +  fact*c2.Value.w
-  );
 }
 
 ImColor lightcolor(float x)
@@ -63,10 +49,6 @@ CYRETCODE CySpectralPlot::update()
 {
   CYRETCODE r = CYRETCODE::OK;
 
-  ImGui::SetNextWindowSize(ImVec2(607, 308), ImGuiCond_FirstUseEver);
-  ImGui::SetNextWindowPos(iniPos, ImGuiCond_FirstUseEver);
-  ImGui::Begin((title + " " + ylabel + "/" + xlabel).c_str());
-
   ImGui::SetCursorPosX(25);
   if (ImPlot::BeginPlot(("##"+title).c_str(), ImVec2(ImGui::GetWindowWidth()-50,-1), ImPlotFlags_NoLegend | ImPlotFlags_NoBoxSelect | ImPlotFlags_NoFrame))
   {
@@ -93,31 +75,18 @@ CYRETCODE CySpectralPlot::update()
     
     if (data.size() > 1)
     {
-      // ImPlot::SetNextLineStyle(ImVec4(1,0,1,1));
-      // ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
-      // ImPlot::PlotLine("", &data[0].x, &data[0].y, data.size(), ImPlotLineFlags_Shaded, 0, 2 * sizeof(float));
-      // ImPlot::PopStyleVar();
-
       ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
-      // for (int i = 0; i < 2048-1; i+=1)
-      // {
-      //   // ImPlot::SetNextLineStyle(lightcolor(data[i].x));
-      //   ImPlot::PlotLine("", &data[i].x, &data[i].y, 2, ImPlotLineFlags_Shaded, 0, 2 * sizeof(float));
-      // }
-      ImPlot::PlotLine("", &data[0].x, &data[0].y, data.size(), ImPlotLineFlags_Shaded, 0, 2 * sizeof(float));
+      for (int i = 0; i < 2048-1; i+=1)
+      {
+        ImPlot::SetNextLineStyle(unevencolmap(data[i].x, cols, valcols));
+        ImPlot::PlotLine("", &data[i].x, &data[i].y, 2, ImPlotLineFlags_Shaded, 0, 2 * sizeof(float));
+      }
       ImPlot::PopStyleVar();
     }
     ImPlot::EndPlot();
   }
 
-  ImGui::End();
-
   return r;
-}
-
-void CySpectralPlot::setPos(ImVec2 p)
-{
-  iniPos = p;
 }
 
 void CySpectralPlot::setData(std::vector<ImVec2> d)

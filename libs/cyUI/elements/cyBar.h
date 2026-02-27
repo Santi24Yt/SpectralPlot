@@ -7,16 +7,14 @@
 class CyBar : public CyElement
 {
   public:
-    CyBar();
-    CyBar(std::string title, ImVec2 iniPos, ImVec2 iniSiz, float val, bool log = false);
+    CyBar(std::string tit, float val, bool log = false);
     CYRETCODE update() override;
     void setMax(float m);
-    float val = 1.0f;
+    float getMax();
+    float getVal();
 
   private:
-    std::string title;
-    ImVec2 iniPos;
-    ImVec2 iniSiz;
+    float val = 1.0f;
     float max = 10000.0f;
     bool islog = false;
 };

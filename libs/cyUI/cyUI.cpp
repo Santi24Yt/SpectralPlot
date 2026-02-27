@@ -1,9 +1,12 @@
 #include "cyUI.h"
 #include "elements/cy3DView.h"
 #include "elements/cyElement.h"
+#include "elements/cyEmpty.h"
 #include "elements/cyGauge.h"
+#include "elements/cyRollPlot.h"
 #include "elements/cySerialMenuBar.h"
 #include "elements/cyRealtimePlot.h"
+#include "elements/cySpectralPlot.h"
 #include <imgui.h>
 #include <serial_cpp/serial.h>
 
@@ -46,4 +49,24 @@ CyGauge* CyUI::getGauge(std::string name)
 Cy3DView* CyUI::get3DView(std::string name)
 {
   return dynamic_cast<Cy3DView*>(elements[name]);
+}
+
+CyBar* CyUI::getBar(std::string name)
+{
+  return dynamic_cast<CyBar*>(elements[name]);
+}
+
+CyRollPlot* CyUI::getRollPlot(std::string name)
+{
+  return dynamic_cast<CyRollPlot*>(elements[name]);
+}
+
+CySpectralPlot* CyUI::getSpectralPlot(std::string name)
+{
+  return dynamic_cast<CySpectralPlot*>(elements[name]);
+}
+
+CyEmpty* CyUI::getEmpty(std::string name)
+{
+  return dynamic_cast<CyEmpty*>(elements[name]);
 }

@@ -24,12 +24,54 @@ int main()
     std::uniform_int_distribution<int> stdv(40, 300);
     static int nmes = 0;
 
-    Winp window = createWindow(1851, 975, "SpectralPlot", 144, FLAG_WINDOW_RESIZABLE);
+    Winp window = createWindow(1851, 975, "SpectralPlot", 30, FLAG_WINDOW_RESIZABLE);
     window->SetSize(1851,975);
     CyUI cy;
 
-    cy.setSerialDevicesInfo(serialDevicesInfo);
-    cy.setSerialP(&serial1);
+    cy.menubar.setDevices(serialDevicesInfo);
+    cy.menubar.setSerialPort(&serial1);
+
+    // Layout
+
+    CyBar npixx{"# pixeles x", 50.0f, false};
+    npixx.setInitialPos(ImVec2(5, 35));
+    npixx.setInitialSize(ImVec2(607, -1));
+    cy.addElement("npixx", &npixx);
+
+    CyBar npixy{"# pixeles y", 50.0f, false};
+    npixy.setInitialPos(ImVec2(5, 120));
+    npixy.setInitialSize(ImVec2(607, -1));
+    cy.addElement("npixy", &npixy);
+
+    CyBar umpp{"µm/pixel", 50.0f, true};
+    umpp.setInitialPos(ImVec2(5, 205));
+    umpp.setInitialSize(ImVec2(607, -1));
+    cy.addElement("umpp", &umpp);
+
+    CyBar vel{"feedrate mm/s", 80.0f, false};
+    vel.setInitialPos(ImVec2(5, 290));
+    vel.setInitialSize(ImVec2(607, -1));
+    cy.addElement("vel", &vel);
+
+    CyRollPlot intens{"Intensity average", "", ""};
+    intens.setInitialPos(ImVec2(5, 375));
+    intens.setInitialSize(ImVec2(607, 204));
+    cy.addElement("intens", &intens);
+
+    CySpectralPlot spectr{"Spectrogram", "", "THz"};
+    spectr.setInitialPos(ImVec2(5, 585));
+    spectr.setInitialSize(ImVec2(607, 308));
+    cy.addElement("spectr", &spectr);
+
+    CyEmpty temp{"Temp"};
+    temp.setInitialPos(ImVec2(622, 35));
+    temp.setInitialSize(ImVec2(607, 460));
+    cy.addElement("temp", &temp);
+
+    CyRaySurf surf{"test", "", "", "", ImVec2(607, 460)};
+    surf.setInitialPos(ImVec2(1239, 500));
+    surf.loadSurf();
+    cy.addElement("surf", &surf);
 
     while (!window->ShouldClose())
     {
@@ -51,7 +93,7 @@ int main()
             }
         }
 
-        cy.intens.addPoint(nmes++, dist(engine));
+        cy.getRollPlot("intens")->addPoint(nmes++, dist(engine));
 
         if (nmes % 500 == 0)
         {
@@ -68,47 +110,47 @@ int main()
                 d.push_back(ImVec2(x, y));
             }
 
-            cy.spectr.setData(d);
+            cy.getSpectralPlot("spectr")->setData(d);
 
-            cy.surf.xdata.clear();
-            cy.surf.ydata.clear();
-            cy.surf.zdata.clear();
+            // cy.surf.xdata.clear();
+            // cy.surf.ydata.clear();
+            // cy.surf.zdata.clear();
 
-            int i = 0;
-            for (int x = 0; x < 50; x++)
-            {
-                for (int y = 0; y < 50; y++)
-                {
-                    cy.surf.xdata.push_back(x);
-                    cy.surf.ydata.push_back(y);
-                    cy.surf.zdata.push_back(i++ % 2048);
-                }
-            }
+            // int i = 0;
+            // for (int x = 0; x < 50; x++)
+            // {
+            //     for (int y = 0; y < 50; y++)
+            //     {
+            //         cy.surf.xdata.push_back(x);
+            //         cy.surf.ydata.push_back(y);
+            //         cy.surf.zdata.push_back(i++ % 2048);
+            //     }
+            // }
 
-            cy.specsurf.xdatas.clear();
-            cy.specsurf.ydatas.clear();
-            cy.specsurf.zdatas.clear();
+            // cy.specsurf.xdatas.clear();
+            // cy.specsurf.ydatas.clear();
+            // cy.specsurf.zdatas.clear();
 
-            for (int i = 0; i < (int)cy.quant.val; i++)
-            {
-                std::vector<float> xdata;
-                std::vector<float> ydata;
-                std::vector<float> zdata;
+            // for (int i = 0; i < (int)cy.quant.val; i++)
+            // {
+            //     std::vector<float> xdata;
+            //     std::vector<float> ydata;
+            //     std::vector<float> zdata;
 
-                for (int x = 0; x < 50; x++)
-                {
-                    for (int y = 0; y < 50; y++)
-                    {
-                        xdata.push_back(x);
-                        ydata.push_back(y);
-                        zdata.push_back(dist(engine));
-                    }
-                }
+            //     for (int x = 0; x < 50; x++)
+            //     {
+            //         for (int y = 0; y < 50; y++)
+            //         {
+            //             xdata.push_back(x);
+            //             ydata.push_back(y);
+            //             zdata.push_back(dist(engine));
+            //         }
+            //     }
 
-                cy.specsurf.xdatas.push_back(xdata);
-                cy.specsurf.ydatas.push_back(ydata);
-                cy.specsurf.zdatas.push_back(zdata);
-            }
+            //     cy.specsurf.xdatas.push_back(xdata);
+            //     cy.specsurf.ydatas.push_back(ydata);
+            //     cy.specsurf.zdatas.push_back(zdata);
+            // }
         }
 
         std::vector<CYRETCODE> rs = cy.updateAll();
@@ -120,7 +162,7 @@ int main()
 
                 case CYRETCODE::NO_PORTS:
                     serialDevicesInfo = getSerialDevicesInfo();
-                    cy.setSerialDevicesInfo(serialDevicesInfo);
+                    cy.menubar.setDevices(serialDevicesInfo);
                     break;
             }
         }

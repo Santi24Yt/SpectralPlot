@@ -20,23 +20,37 @@ include(FetchContent)
 
 # TODO: Add downloading status messages for all downloads
 
+set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_OBJ OFF CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_MTL OFF CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_IQM OFF CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_GLTF OFF CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_VOX OFF CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_M3D OFF CACHE BOOL "" FORCE)
+set(SUPPORT_MESH_GENERATION OFF CACHE BOOL "" FORCE)
+set(R3D_SUPPORT_ASSIMP OFF CACHE BOOL "" FORCE)
+set(R3D_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(R3D_RAYLIB_VENDORED OFF CACHE BOOL "" FORCE)
+set(R3D_ASSIMP_VENDORED ON CACHE BOOL "" FORCE)
+
+# OpenGL ES 3.1
+set(PLATFORM "Desktop" CACHE STRING "" FORCE)
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm")
+  set(GRAPHICS "GRAPHICS_API_OPENGL_ES2" CACHE STRING "" FORCE)
+else()
+  set(GRAPHICS "GRAPHICS_API_OPENGL_33" CACHE STRING "" FORCE)
+endif()
+set(SUPPORT_GL_EXTENSIONS OFF CACHE BOOL "" FORCE)
+set(USE_X11 ON CACHE BOOL "" FORCE)
+
 # Download raylib
 message(STATUS "Downloading raylib")
 FetchContent_Declare(
     raylib
     GIT_REPOSITORY https://github.com/raysan5/raylib.git
-    GIT_TAG master
+    GIT_TAG 5.5
     GIT_SHALLOW TRUE
 )
-
-# OpenGL ES 3.1
-# if (CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm")
-  set(PLATFORM "Desktop" CACHE STRING "" FORCE)
-  set(GRAPHICS "GRAPHICS_API_OPENGL_ES2" CACHE STRING "" FORCE)
-  set(SUPPORT_GL_EXTENSIONS OFF CACHE BOOL "" FORCE)
-
-  set(USE_X11 ON CACHE BOOL "" FORCE)
-# endif()
 
 message(STATUS "Compiling raylib")
 FetchContent_MakeAvailable(raylib)
@@ -51,10 +65,28 @@ else()
   FetchContent_Declare(
       raylib_cpp
       GIT_REPOSITORY https://github.com/RobLoach/raylib-cpp.git
-      GIT_TAG master
+      GIT_TAG v5.5.0
       SOURCE_DIR ${CMAKE_SOURCE_DIR}/vendor/raylib-cpp
   )
   FetchContent_MakeAvailable(raylib_cpp)
+endif()
+
+# Download raylib r3d
+message(STATUS "Downloading and configuring r3d...")
+FetchContent_Declare(
+    r3d
+    GIT_REPOSITORY https://github.com/Bigfoot71/r3d.git
+    GIT_TAG v0.8
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(r3d)
+
+if(NOT r3d_SOURCE_DIR)
+    FetchContent_GetProperties(r3d)
+endif()
+
+if(NOT raylib_SOURCE_DIR)
+    FetchContent_GetProperties(raylib)
 endif()
 
 # Download imgui
@@ -208,6 +240,8 @@ add_library(cyUI STATIC
 )
 target_include_directories(cyUI PUBLIC
   ${CMAKE_SOURCE_DIR}/libs/cyUI/
+  ${r3d_SOURCE_DIR}/include
+  ${raylib_SOURCE_DIR}/include
 )
 target_link_libraries(cyUI PUBLIC
     raylib
@@ -216,6 +250,8 @@ target_link_libraries(cyUI PUBLIC
     serial_cpp::serial_cpp
     implot
     implot3d
+    rlimgui
+    r3d
 )
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp )
@@ -232,6 +268,13 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     cyUI
 )
 
+add_custom_command(TARGET SpectralPlot POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+    ${CMAKE_SOURCE_DIR}/resources
+    ${CMAKE_BINARY_DIR}/resources
+    COMMENT "Copying resources"
+)
+
 # Copy compile commands to root dir
 if (CMAKE_EXPORT_COMPILE_COMMANDS)
     add_custom_command(
@@ -246,5 +289,3 @@ if (CMAKE_EXPORT_COMPILE_COMMANDS)
         DEPENDS ${CMAKE_SOURCE_DIR}/compile_commands.json
     )
 endif()
-
-# Based on: https://github.com/RezeScarlet/CMake-Raylib-cpp-ImGui-Template

@@ -2,11 +2,9 @@
 #include "cyRETCODE.h"
 #include "imgui.h"
 
-CyBar::CyBar(std::string tit, ImVec2 inpos, ImVec2 insiz, float v, bool log)
+CyBar::CyBar(std::string tit, float v, bool log)
 {
   title = tit;
-  iniPos = inpos;
-  iniSiz = insiz;
   val = v;
   islog = log;
 }
@@ -14,10 +12,6 @@ CyBar::CyBar(std::string tit, ImVec2 inpos, ImVec2 insiz, float v, bool log)
 CYRETCODE CyBar::update()
 {
   CYRETCODE r = CYRETCODE::OK;
-
-  ImGui::SetNextWindowPos(iniPos, ImGuiCond_FirstUseEver);
-  ImGui::SetNextWindowSize(iniSiz, ImGuiCond_FirstUseEver);
-  ImGui::Begin(title.c_str());
 
   ImGui::PushItemWidth(-1.0f);
   ImGuiSliderFlags flags = ImGuiSliderFlags_AlwaysClamp;
@@ -34,12 +28,20 @@ CYRETCODE CyBar::update()
     ImGui::SetItemTooltip("Ctrl+Click to set value");
   }
 
-  ImGui::End();
-
   return r;
 }
 
 void CyBar::setMax(float m)
 {
   max = m;
+}
+
+float CyBar::getMax()
+{
+  return max;
+}
+
+float CyBar::getVal()
+{
+  return val;
 }
