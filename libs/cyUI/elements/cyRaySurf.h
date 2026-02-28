@@ -6,6 +6,7 @@
 #include <raylib-cpp.hpp>
 #include <string>
 #include <vector>
+#include <r3d/r3d.h>
 
 class CyRaySurf : public CyElement
 {
@@ -33,4 +34,12 @@ class CyRaySurf : public CyElement
     Texture2D texture;
     Shader shader;
     Mesh mesh;
+
+    R3D_Mesh cube;
+    R3D_Material matCube;
+    R3D_Mesh plane;
+    R3D_Material matPlane;
+    R3D_Mesh sphere;
+    R3D_Material matSphere;
+    Camera3D camera;
 };

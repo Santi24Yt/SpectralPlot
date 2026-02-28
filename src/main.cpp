@@ -5,6 +5,8 @@
 #include "implot3d.h"
 #include "raylib.h"
 
+#include "r3d/r3d.h"
+
 #include <cmath>
 #include <iostream>
 #include <sstream>

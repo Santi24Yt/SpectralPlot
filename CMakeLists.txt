@@ -233,7 +233,7 @@ add_library(cyUI STATIC
 )
 target_include_directories(cyUI PUBLIC
   ${CMAKE_SOURCE_DIR}/libs/cyUI/
-#   ${r3d_SOURCE_DIR}/include
+  ${r3d_SOURCE_DIR}/include
 #   ${raylib_SOURCE_DIR}/include
 )
 target_link_libraries(cyUI PUBLIC
@@ -244,7 +244,7 @@ target_link_libraries(cyUI PUBLIC
     implot
     implot3d
     rlimgui
-    # r3d
+    r3d
 )
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp )
@@ -259,6 +259,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     imgui
     rlimgui
     cyUI
+    r3d
 )
 
 add_custom_command(TARGET SpectralPlot POST_BUILD
