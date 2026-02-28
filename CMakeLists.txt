@@ -21,13 +21,6 @@ include(FetchContent)
 # TODO: Add downloading status messages for all downloads
 
 set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_OBJ OFF CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_MTL OFF CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_IQM OFF CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_GLTF OFF CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_VOX OFF CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_M3D OFF CACHE BOOL "" FORCE)
-set(SUPPORT_MESH_GENERATION OFF CACHE BOOL "" FORCE)
 set(R3D_SUPPORT_ASSIMP OFF CACHE BOOL "" FORCE)
 set(R3D_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(R3D_RAYLIB_VENDORED OFF CACHE BOOL "" FORCE)
@@ -65,7 +58,7 @@ else()
   FetchContent_Declare(
       raylib_cpp
       GIT_REPOSITORY https://github.com/RobLoach/raylib-cpp.git
-      GIT_TAG v5.5.0
+      GIT_TAG master
       SOURCE_DIR ${CMAKE_SOURCE_DIR}/vendor/raylib-cpp
   )
   FetchContent_MakeAvailable(raylib_cpp)
@@ -76,7 +69,7 @@ message(STATUS "Downloading and configuring r3d...")
 FetchContent_Declare(
     r3d
     GIT_REPOSITORY https://github.com/Bigfoot71/r3d.git
-    GIT_TAG v0.8
+    GIT_TAG master
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(r3d)
@@ -85,9 +78,9 @@ if(NOT r3d_SOURCE_DIR)
     FetchContent_GetProperties(r3d)
 endif()
 
-if(NOT raylib_SOURCE_DIR)
-    FetchContent_GetProperties(raylib)
-endif()
+# if(NOT raylib_SOURCE_DIR)
+#     FetchContent_GetProperties(raylib)
+# endif()
 
 # Download imgui
 set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/vendor/imgui)
@@ -240,8 +233,8 @@ add_library(cyUI STATIC
 )
 target_include_directories(cyUI PUBLIC
   ${CMAKE_SOURCE_DIR}/libs/cyUI/
-  ${r3d_SOURCE_DIR}/include
-  ${raylib_SOURCE_DIR}/include
+#   ${r3d_SOURCE_DIR}/include
+#   ${raylib_SOURCE_DIR}/include
 )
 target_link_libraries(cyUI PUBLIC
     raylib
@@ -251,7 +244,7 @@ target_link_libraries(cyUI PUBLIC
     implot
     implot3d
     rlimgui
-    r3d
+    # r3d
 )
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp )
