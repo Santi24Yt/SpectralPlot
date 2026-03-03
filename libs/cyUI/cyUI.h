@@ -9,6 +9,7 @@
 #include "elements/cySpectralPlot.h"
 #include "elements/cyEmpty.h"
 #include "elements/cyRaySurf.h"
+#include "elements/cySerialCombo.h"
 #include "elements/cyGauge.h"
 #include "elements/cySerialMenuBar.h"
 #include "elements/cyRealtimePlot.h"

@@ -35,11 +35,8 @@ class CyRaySurf : public CyElement
     Shader shader;
     Mesh mesh;
 
-    R3D_Mesh cube;
-    R3D_Material matCube;
-    R3D_Mesh plane;
-    R3D_Material matPlane;
-    R3D_Mesh sphere;
-    R3D_Material matSphere;
-    Camera3D camera;
+    R3D_Mesh surf;
+    R3D_Material matSurf;
+
+    bool once = false;
 };

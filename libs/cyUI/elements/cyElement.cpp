@@ -24,10 +24,18 @@ CYRETCODE CyElement::render()
   if (rpe != CYRETCODE::OK) return rpe;
 
   CYRETCODE ri = _init();
-  if (ri != CYRETCODE::OK) return ri;
+  if (ri != CYRETCODE::OK)
+  {
+    ImGui::End();
+    return ri;
+  }
 
   CYRETCODE re = extra();
-  if (re != CYRETCODE::OK) return re;
+  if (re != CYRETCODE::OK)
+  {
+    ImGui::End();
+    return re;
+  }
 
   CYRETCODE rp = _post();
   if (rp != CYRETCODE::OK) return rp;

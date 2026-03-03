@@ -18,6 +18,7 @@ int main()
 {
     std::vector<PortInfo> serialDevicesInfo = getSerialDevicesInfo();
     Serial serial1;
+    Serial serial2;
 
     std::random_device rd;
     std::mt19937 engine(rd()); 
@@ -74,6 +75,13 @@ int main()
     surf.setInitialPos(ImVec2(1239, 500));
     surf.loadSurf();
     cy.addElement("surf", &surf);
+
+    CySerialCombo leveladc{"Laser level device"};
+    leveladc.setInitialPos(ImVec2(5, 898));
+    leveladc.setInitialSize(ImVec2(607, -1));
+    leveladc.setDevices(serialDevicesInfo);
+    leveladc.setSerialPort(&serial2);
+    cy.addElement("leveladc", &leveladc);
 
     while (!window->ShouldClose())
     {
