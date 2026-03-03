@@ -8,10 +8,10 @@
 #include <vector>
 #include <r3d/r3d.h>
 
-class CyRaySurf : public CyElement
+class CySpectralRaySurf : public CyElement
 {
   public:
-    CyRaySurf(std::string title, std::string ylabel, std::string xlabel, std::string zlabel, ImVec2 iniSiz = ImVec2(400, 400));
+    CySpectralRaySurf(std::string title, std::string ylabel, std::string xlabel, std::string zlabel, ImVec2 iniSiz = ImVec2(400, 400));
     CYRETCODE update() override;
     std::vector<float> xdata;
     std::vector<float> ydata;

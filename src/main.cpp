@@ -71,7 +71,7 @@ int main()
     temp.setInitialSize(ImVec2(607, 460));
     cy.addElement("temp", &temp);
 
-    CyRaySurf surf{"test", "", "", "", ImVec2(607, 460)};
+    CySpectralRaySurf surf{"test", "", "", "", ImVec2(607, 460)};
     surf.setInitialPos(ImVec2(1239, 500));
     surf.loadSurf();
     cy.addElement("surf", &surf);

@@ -1,4 +1,4 @@
-#include "cyRaySurf.h"
+#include "cySpectralRaySurf.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "r3d/r3d_draw.h"
@@ -10,7 +10,7 @@
 #include "util/center.h"
 #include <rlImGui.h>
 
-CyRaySurf::CyRaySurf(std::string tit, std::string yl, std::string xl, std::string zl, ImVec2 iniSiz)
+CySpectralRaySurf::CySpectralRaySurf(std::string tit, std::string yl, std::string xl, std::string zl, ImVec2 iniSiz)
 {
   ylabel = yl;
   xlabel = xl;
@@ -27,7 +27,7 @@ CyRaySurf::CyRaySurf(std::string tit, std::string yl, std::string xl, std::strin
   flags |= ImGuiWindowFlags_NoScrollbar;
 }
 
-CYRETCODE CyRaySurf::update()
+CYRETCODE CySpectralRaySurf::update()
 {
   CYRETCODE r = CYRETCODE::OK;
 
@@ -77,19 +77,19 @@ CYRETCODE CyRaySurf::update()
   return r;
 }
 
-CYRETCODE CyRaySurf::prextra()
+CYRETCODE CySpectralRaySurf::prextra()
 {
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
   return CYRETCODE::OK;
 }
 
-CYRETCODE CyRaySurf::extra()
+CYRETCODE CySpectralRaySurf::extra()
 {
   ImGui::PopStyleVar();
   return CYRETCODE::OK;
 }
 
-void CyRaySurf::loadSurf()
+void CySpectralRaySurf::loadSurf()
 {
   // raylib::Image image = raylib::LoadImage("resources/heightmap.png");
   // texture = LoadTextureFromImage(image);
