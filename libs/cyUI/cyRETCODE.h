@@ -4,4 +4,5 @@ enum CYRETCODE
 {
   OK,
   NO_PORTS,
+  RESETALL,
 };
