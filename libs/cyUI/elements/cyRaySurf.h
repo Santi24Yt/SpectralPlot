@@ -51,5 +51,5 @@ class CyRaySurf : public CyElement
     R3D_Material matSurf;
 
     bool once = false;
-    bool datacahnge = false;
+    bool datachange = false;
 };

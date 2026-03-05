@@ -89,6 +89,8 @@ CYRETCODE CyRaySurf::update()
     initR3D();
   }
 
+  updateSurf();
+
   view.BeginMode();
     ClearBackground(BLACK);
     R3D_BeginEx(view, cam);
@@ -140,6 +142,8 @@ void CyRaySurf::loadSurf()
 
 void CyRaySurf::updateSurf()
 {
+  if (!datachange) return;
+
   image = raylib::Image(xn, yn, {0, 0, 0, 255});
 
   for (int x = 0; x < xn; x++)
@@ -154,16 +158,17 @@ void CyRaySurf::updateSurf()
   imgmembuf = image.ExportToMemory(".png", &imgmembufsiz);
   surf = R3D_GenMeshHeightmap(image, (Vector3){10, 10, 10});
   matSurf.albedo = R3D_LoadAlbedoMapFromMemory(".png", imgmembuf, imgmembufsiz, WHITE);
+  datachange = false;
 }
 
 void CyRaySurf::setzdata(std::vector<std::vector<float>> data)
 {
   zdata = data;
-  datacahnge = true;
+  datachange = true;
 }
 
 void CyRaySurf::setzelem(int x, int y, float e)
 {
   zdata[y][x] = e;
-  datacahnge = true;
+  datachange = true;
 }
