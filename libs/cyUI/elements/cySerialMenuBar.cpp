@@ -161,6 +161,7 @@ CYRETCODE CySerialMenubar::update()
         if (ImGui::MenuItem("Yes"))
         {
           std::cout << "Reseting\n";
+          r = CYRETCODE::RESETALL;
         }
         ImGui::MenuItem("No");
 
