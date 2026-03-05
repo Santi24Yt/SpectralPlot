@@ -116,7 +116,7 @@ int main()
 
         cy.getRollPlot("intens")->addPoint(nmes++, dist(engine));
 
-        if (nmes % 500 == 0)
+        if (nmes % 200 == 0)
         {
             int meanv = mean(engine);
             int stdvv = stdv(engine);
@@ -141,32 +141,23 @@ int main()
                     cy.getSurf("surf")->setzelem(x, y, dist(engine));
                 }
             }
-            cy.getSurf("surf")->updateSurf();
 
-            // cy.specsurf.xdatas.clear();
-            // cy.specsurf.ydatas.clear();
-            // cy.specsurf.zdatas.clear();
+            for (int i = 0; i < (int)cy.getBar("quant")->getVal(); i++)
+            {
+                CySpectralRaySurf::zdata zdata(
+                    50,
+                    std::vector<float>(50)
+                );
 
-            // for (int i = 0; i < (int)cy.quant.val; i++)
-            // {
-            //     std::vector<float> xdata;
-            //     std::vector<float> ydata;
-            //     std::vector<float> zdata;
-
-            //     for (int x = 0; x < 50; x++)
-            //     {
-            //         for (int y = 0; y < 50; y++)
-            //         {
-            //             xdata.push_back(x);
-            //             ydata.push_back(y);
-            //             zdata.push_back(dist(engine));
-            //         }
-            //     }
-
-            //     cy.specsurf.xdatas.push_back(xdata);
-            //     cy.specsurf.ydatas.push_back(ydata);
-            //     cy.specsurf.zdatas.push_back(zdata);
-            // }
+                for (int x = 0; x < 50; x++)
+                {
+                    for (int y = 0; y < 50; y++)
+                    {
+                        zdata[y][x] = (dist(engine));
+                    }
+                }
+                cy.getSpectralSurf("specsurf")->setzdata(i, zdata);
+            }
         }
 
         std::vector<CYRETCODE> rs = cy.updateAll();

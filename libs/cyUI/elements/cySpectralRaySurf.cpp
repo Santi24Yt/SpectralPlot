@@ -27,6 +27,34 @@ CySpectralRaySurf::CySpectralRaySurf(std::string tit, std::string yl, std::strin
   flags |= ImGuiWindowFlags_NoScrollbar;
 }
 
+void CySpectralRaySurf::initR3D()
+{
+  view = LoadRenderTexture(ImGui::GetWindowSize().x, ImGui::GetWindowSize().y);
+  R3D_Init(ImGui::GetWindowSize().x, ImGui::GetWindowSize().y);
+  
+  lights();
+}
+
+void CySpectralRaySurf::lights()
+{
+  // Setup lighting
+  R3D_ENVIRONMENT_SET(background.color, (Color){0, 0, 0, 0});
+  R3D_ENVIRONMENT_SET(ambient.color, (Color){10, 10, 10, 255});
+  R3D_Light light = R3D_CreateLight(R3D_LIGHT_SPOT);
+  R3D_LightLookAt(light, (Vector3){15, 20, 15}, (Vector3){0});
+  R3D_SetLightActive(light, true);
+  R3D_Light light2 = R3D_CreateLight(R3D_LIGHT_SPOT);
+  R3D_LightLookAt(light2, (Vector3){15, 20, -15}, (Vector3){0});
+  R3D_SetLightActive(light2, true);
+  R3D_Light light3 = R3D_CreateLight(R3D_LIGHT_SPOT);
+  R3D_LightLookAt(light3, (Vector3){-15, 20, -15}, (Vector3){0});
+  R3D_SetLightActive(light3, true);
+  R3D_Light light4 = R3D_CreateLight(R3D_LIGHT_SPOT);
+  R3D_LightLookAt(light4, (Vector3){-15, 20, 15}, (Vector3){0});
+  R3D_SetLightActive(light4, true);
+}
+
+
 CYRETCODE CySpectralRaySurf::update()
 {
   CYRETCODE r = CYRETCODE::OK;
@@ -56,6 +84,8 @@ CYRETCODE CySpectralRaySurf::update()
     cam.Update(CAMERA_ORBITAL);
     once = false;
   }
+
+  updateSurf();
 
   view.BeginMode();
     ClearBackground(BLACK);
@@ -94,6 +124,7 @@ CYRETCODE CySpectralRaySurf::extra()
 
 void CySpectralRaySurf::loadSurf()
 {
+  lights();
   image = raylib::Image(xn, yn, {128, 128, 128, 255});
   imgmembuf = image.ExportToMemory(".png", &imgmembufsiz);
   surf = R3D_GenMeshHeightmap(image, (Vector3){10, 10, 10});
@@ -104,21 +135,43 @@ void CySpectralRaySurf::loadSurf()
   matSurf.orm.occlusion = 1.0f;
   matSurf.orm.roughness = 0.2f;
   matSurf.orm.metalness = 0.2f;
-  // matSurf.blendMode = R3D_BLEND_PREMULTIPLIED_ALPHA;
+}
 
-  // Setup lighting
-  R3D_ENVIRONMENT_SET(background.color, (Color){0, 0, 0, 0});
-  R3D_ENVIRONMENT_SET(ambient.color, (Color){10, 10, 10, 255});
-  R3D_Light light = R3D_CreateLight(R3D_LIGHT_SPOT);
-  R3D_LightLookAt(light, (Vector3){15, 20, 15}, (Vector3){0});
-  R3D_SetLightActive(light, true);
-  R3D_Light light2 = R3D_CreateLight(R3D_LIGHT_SPOT);
-  R3D_LightLookAt(light2, (Vector3){15, 20, -15}, (Vector3){0});
-  R3D_SetLightActive(light2, true);
-  R3D_Light light3 = R3D_CreateLight(R3D_LIGHT_SPOT);
-  R3D_LightLookAt(light3, (Vector3){-15, 20, -15}, (Vector3){0});
-  R3D_SetLightActive(light3, true);
-  R3D_Light light4 = R3D_CreateLight(R3D_LIGHT_SPOT);
-  R3D_LightLookAt(light4, (Vector3){-15, 20, 15}, (Vector3){0});
-  R3D_SetLightActive(light4, true);
+void CySpectralRaySurf::updateSurf()
+{
+  if (!datachange) return;
+
+  image = raylib::Image(xn, yn, {128, 128, 128, 255});
+
+  for (int x = 0; x < xn; x++)
+  {
+    for (int y = 0; y < yn; y++)
+    {
+      unsigned char v = ((int)((zdatas[0][y][x]/zmax)*255)) % 256;
+      image.DrawPixel(x, y, Color{v ,v , v, 255});
+    }
+  }
+
+  imgmembuf = image.ExportToMemory(".png", &imgmembufsiz);
+  surf = R3D_GenMeshHeightmap(image, (Vector3){10, 10, 10});
+  matSurf.albedo = R3D_LoadAlbedoMapFromMemory(".png", imgmembuf, imgmembufsiz, RED);
+  datachange = false;
+}
+
+void CySpectralRaySurf::setzdatas(std::unordered_map<int, zdata> datas)
+{
+  zdatas = datas;
+  datachange = true;
+}
+
+void CySpectralRaySurf::setzdata(int i, zdata data)
+{
+  zdatas[i] = data;
+  datachange = true;
+}
+
+void CySpectralRaySurf::setzelem(int i, int x, int y, float e)
+{
+  zdatas[i][y][x] = e;
+  datachange = true;
 }

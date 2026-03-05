@@ -5,6 +5,7 @@
 #include <raylib.h>
 #include <raylib-cpp.hpp>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include <r3d/r3d.h>
 
@@ -13,10 +14,25 @@ class CySpectralRaySurf : public CyElement
   public:
     CySpectralRaySurf(std::string title, std::string ylabel, std::string xlabel, std::string zlabel, ImVec2 iniSiz = ImVec2(400, 400));
     CYRETCODE update() override;
-    std::vector<std::vector<float>> xdatas;
-    std::vector<std::vector<float>> ydatas;
-    std::vector<std::vector<float>> zdatas;
+
+    void initR3D();
+    void lights();
+
     void loadSurf();
+    void updateSurf();
+
+    class zdata : public std::vector<std::vector<float>> {
+      public:
+      zdata() : std::vector<std::vector<float>>(
+        50,
+        std::vector<float>(50)
+      ) {}
+      using std::vector<std::vector<float>>::vector;
+    };
+
+    void setzdatas(std::unordered_map<int, zdata> datas);
+    void setzdata(int i, zdata data);
+    void setzelem(int i, int x, int y, float e);
 
   private:
     std::string ylabel;
@@ -25,6 +41,9 @@ class CySpectralRaySurf : public CyElement
 
     int xn = 50;
     int yn = 50;
+    float zmax = 2048.0f;
+
+    std::unordered_map<int, zdata> zdatas;
 
     CYRETCODE prextra() override;
     CYRETCODE extra() override;
@@ -39,4 +58,5 @@ class CySpectralRaySurf : public CyElement
     R3D_Material matSurf;
 
     bool once = false;
+    bool datachange = false;
 };
