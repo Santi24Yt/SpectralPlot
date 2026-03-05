@@ -37,6 +37,7 @@ class CyUI
     CyEmpty* getEmpty(std::string name);
 
     CyRaySurf* getSurf(std::string name);
+    CySpectralRaySurf* getSpectralSurf(std::string name);
 
     void resetAll();
 

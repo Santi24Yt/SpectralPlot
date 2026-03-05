@@ -77,6 +77,11 @@ CyRaySurf* CyUI::getSurf(std::string name)
   return dynamic_cast<CyRaySurf*>(elements[name]);
 }
 
+CySpectralRaySurf* CyUI::getSpectralSurf(std::string name)
+{
+  return dynamic_cast<CySpectralRaySurf*>(elements[name]);
+}
+
 void CyUI::resetAll()
 {
   for (auto e : elements)
