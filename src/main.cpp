@@ -71,10 +71,10 @@ int main()
     temp.setInitialSize(ImVec2(607, 460));
     cy.addElement("temp", &temp);
 
-    CySpectralRaySurf surf{"test", "", "", "", ImVec2(607, 460)};
-    surf.setInitialPos(ImVec2(1239, 500));
-    surf.loadSurf();
-    cy.addElement("surf", &surf);
+    CySpectralRaySurf specsurf{"test", "", "", "", ImVec2(607, 460)};
+    specsurf.setInitialPos(ImVec2(1239, 500));
+    specsurf.loadSurf();
+    cy.addElement("specsurf", &specsurf);
 
     CySerialCombo leveladc{"Laser level device"};
     leveladc.setInitialPos(ImVec2(5, 898));
@@ -82,6 +82,17 @@ int main()
     leveladc.setDevices(serialDevicesInfo);
     leveladc.setSerialPort(&serial2);
     cy.addElement("leveladc", &leveladc);
+
+    CyRaySurf surf{"Laser Level", "", "", "", ImVec2(607, 460)};
+    surf.setInitialPos(ImVec2(622, 500));
+    surf.loadSurf();
+    cy.addElement("surf", &surf);
+
+    CyBar quant{"n freq", 5.0f, true};
+    quant.setInitialPos(ImVec2(1239, 415));
+    quant.setInitialSize(ImVec2(607, -1));
+    quant.setMax(2048);
+    cy.addElement("quant", &quant);
 
     while (!window->ShouldClose())
     {
@@ -122,20 +133,15 @@ int main()
 
             cy.getSpectralPlot("spectr")->setData(d);
 
-            // cy.surf.xdata.clear();
-            // cy.surf.ydata.clear();
-            // cy.surf.zdata.clear();
-
-            // int i = 0;
-            // for (int x = 0; x < 50; x++)
-            // {
-            //     for (int y = 0; y < 50; y++)
-            //     {
-            //         cy.surf.xdata.push_back(x);
-            //         cy.surf.ydata.push_back(y);
-            //         cy.surf.zdata.push_back(i++ % 2048);
-            //     }
-            // }
+            int i = 0;
+            for (int x = 0; x < 50; x++)
+            {
+                for (int y = 0; y < 50; y++)
+                {
+                    cy.getSurf("surf")->setzelem(x, y, dist(engine));
+                }
+            }
+            cy.getSurf("surf")->updateSurf();
 
             // cy.specsurf.xdatas.clear();
             // cy.specsurf.ydatas.clear();
@@ -173,6 +179,10 @@ int main()
                 case CYRETCODE::NO_PORTS:
                     serialDevicesInfo = getSerialDevicesInfo();
                     cy.menubar.setDevices(serialDevicesInfo);
+                    break;
+                
+                case CYRETCODE::RESETALL:
+                    cy.resetAll();
                     break;
             }
         }

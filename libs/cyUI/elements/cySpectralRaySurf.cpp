@@ -1,13 +1,13 @@
 #include "cySpectralRaySurf.h"
 #include "imgui.h"
-#include "imgui_internal.h"
 #include "r3d/r3d_draw.h"
 #include "r3d/r3d_environment.h"
 #include "r3d/r3d_material.h"
 #include "r3d/r3d_mesh.h"
 #include "raylib.h"
-#include "raymath.h"
 #include "util/center.h"
+#include <cstdlib>
+#include <iostream>
 #include <rlImGui.h>
 
 CySpectralRaySurf::CySpectralRaySurf(std::string tit, std::string yl, std::string xl, std::string zl, ImVec2 iniSiz)
@@ -38,17 +38,20 @@ CYRETCODE CySpectralRaySurf::update()
 
   if (ImGui::IsWindowFocused())
   {
-    cam.Update(CAMERA_THIRD_PERSON);
-    ImVec2 center = windowCenter();
-    ImGui::SetWindowFocus(nullptr);
-    if (!once)
+    if (ImGui::GetMousePos().y > ImGui::GetWindowPos().y+20 && ImGui::GetMousePos().x < ImGui::GetWindowPos().x+ImGui::GetWindowSize().x-10)
     {
-      SetMousePosition(center.x, center.y+13);
-      once = true;
+      cam.Update(CAMERA_THIRD_PERSON);
+      ImVec2 center = windowCenter();
+      ImGui::SetWindowFocus(nullptr);
+      if (!once)
+      {
+        SetMousePosition(center.x, center.y+13);
+        once = true;
+        ImGui::SetWindowFocus();
+      }
+      setPos(pos);
       ImGui::SetWindowFocus();
     }
-    setPos(pos);
-    ImGui::SetWindowFocus();
   } else {
     cam.Update(CAMERA_ORBITAL);
     once = false;
@@ -59,7 +62,7 @@ CYRETCODE CySpectralRaySurf::update()
     R3D_BeginEx(view, cam);
       R3D_DrawMesh(surf, matSurf, {0, 0, 0}, 1.0f);
       
-      // R3D_DrawMeshEx(surf, matSurf, {0, 0, 0}, QuaternionFromAxisAngle({0, 1, 0}, 45), {1, 1, 1});
+      // R3D_DrawMeshEx(surf, matSurf, {0, 0, 0}, QuaternionFromAxisAngle({0, 1, 0}, 3.1416/2), {1, 1, 1});
     R3D_End();
   view.EndMode();
 
@@ -91,26 +94,13 @@ CYRETCODE CySpectralRaySurf::extra()
 
 void CySpectralRaySurf::loadSurf()
 {
-  // raylib::Image image = raylib::LoadImage("resources/heightmap.png");
-  // texture = LoadTextureFromImage(image);
-  // mesh = GenMeshHeightmap(image, (Vector3){10, 10, 10});
-  // model = LoadModelFromMesh(mesh);
-  // model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = texture;
-
-  // // Create cube model
-  // cube = R3D_GenMeshCube(1, 1, 1);
-  // matCube = R3D_MATERIAL_BASE;
-  // matCube.transparencyMode = R3D_TRANSPARENCY_ALPHA;
-  // matCube.albedo.color = (Color){150, 150, 255, 100};
-  // matCube.orm.occlusion = 1.0f;
-  // matCube.orm.roughness = 0.2f;
-  // matCube.orm.metalness = 0.2f;
-
-  raylib::Image image = raylib::LoadImage("resources/heightmap.png");
+  image = raylib::Image(xn, yn, {128, 128, 128, 255});
+  imgmembuf = image.ExportToMemory(".png", &imgmembufsiz);
   surf = R3D_GenMeshHeightmap(image, (Vector3){10, 10, 10});
   matSurf = R3D_MATERIAL_BASE;
   matSurf.transparencyMode = R3D_TRANSPARENCY_ALPHA;
   matSurf.albedo.color = (Color){255, 0, 0, 196};
+  matSurf.albedo = R3D_LoadAlbedoMapFromMemory(".png", imgmembuf, imgmembufsiz, RED);
   matSurf.orm.occlusion = 1.0f;
   matSurf.orm.roughness = 0.2f;
   matSurf.orm.metalness = 0.2f;

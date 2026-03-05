@@ -13,9 +13,9 @@ class CySpectralRaySurf : public CyElement
   public:
     CySpectralRaySurf(std::string title, std::string ylabel, std::string xlabel, std::string zlabel, ImVec2 iniSiz = ImVec2(400, 400));
     CYRETCODE update() override;
-    std::vector<float> xdata;
-    std::vector<float> ydata;
-    std::vector<float> zdata;
+    std::vector<std::vector<float>> xdatas;
+    std::vector<std::vector<float>> ydatas;
+    std::vector<std::vector<float>> zdatas;
     void loadSurf();
 
   private:
@@ -23,18 +23,18 @@ class CySpectralRaySurf : public CyElement
     std::string xlabel;
     std::string zlabel;
 
-    float xmax = 50.0f;
-    float ymax = 50.0f;
+    int xn = 50;
+    int yn = 50;
 
-    raylib::RenderTexture view;
-    raylib::Camera3D cam;
     CYRETCODE prextra() override;
     CYRETCODE extra() override;
-    Model model;
-    Texture2D texture;
-    Shader shader;
-    Mesh mesh;
+    
+    raylib::RenderTexture view;
+    raylib::Camera3D cam;
 
+    raylib::Image image;
+    unsigned char* imgmembuf;
+    int imgmembufsiz = 0;
     R3D_Mesh surf;
     R3D_Material matSurf;
 
