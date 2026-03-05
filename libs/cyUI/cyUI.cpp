@@ -70,3 +70,17 @@ CyEmpty* CyUI::getEmpty(std::string name)
 {
   return dynamic_cast<CyEmpty*>(elements[name]);
 }
+
+
+CyRaySurf* CyUI::getSurf(std::string name)
+{
+  return dynamic_cast<CyRaySurf*>(elements[name]);
+}
+
+void CyUI::resetAll()
+{
+  for (auto e : elements)
+  {
+    e.second->reset();
+  }
+}

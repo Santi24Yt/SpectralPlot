@@ -10,6 +10,7 @@
 #include "elements/cyEmpty.h"
 #include "elements/cySpectralRaySurf.h"
 #include "elements/cySerialCombo.h"
+#include "elements/cyRaySurf.h"
 #include "elements/cyGauge.h"
 #include "elements/cySerialMenuBar.h"
 #include "elements/cyRealtimePlot.h"
@@ -34,6 +35,10 @@ class CyUI
     CyRollPlot* getRollPlot(std::string name);
     CySpectralPlot* getSpectralPlot(std::string name);
     CyEmpty* getEmpty(std::string name);
+
+    CyRaySurf* getSurf(std::string name);
+
+    void resetAll();
 
   private:
     std::unordered_map<std::string, CyElement*> elements;
