@@ -144,3 +144,8 @@ void CyElement::setFlags(ImGuiWindowFlags f)
   flags = f;
 }
 
+void CyElement::reset()
+{
+  setPos(initialPos);
+  setSize(initialSize);
+}

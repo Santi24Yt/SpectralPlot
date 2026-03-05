@@ -27,6 +27,7 @@ class CyElement
     std::string getTitle();
 
     void setFlags(ImGuiWindowFlags f);
+    void reset();
 
   protected:
     ImVec2 initialPos = ImVec2(5, 25);
@@ -46,7 +47,5 @@ class CyElement
     virtual CYRETCODE update() = 0;
     virtual CYRETCODE extra();
     CYRETCODE _post();
-
-    CYRETCODE reset();
 
 };
