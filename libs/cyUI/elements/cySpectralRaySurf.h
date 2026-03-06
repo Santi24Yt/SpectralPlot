@@ -18,8 +18,8 @@ class CySpectralRaySurf : public CyElement
     void initR3D();
     void lights();
 
-    void loadSurf();
-    void updateSurf();
+    void loadSurfs();
+    void updateSurfs();
 
     class zdata : public std::vector<std::vector<float>> {
       public:
@@ -51,12 +51,37 @@ class CySpectralRaySurf : public CyElement
     raylib::RenderTexture view;
     raylib::Camera3D cam;
 
-    raylib::Image image;
-    unsigned char* imgmembuf;
-    int imgmembufsiz = 0;
-    R3D_Mesh surf;
-    R3D_Material matSurf;
+    std::unordered_map<int, raylib::Image> images;
+    std::unordered_map<int, unsigned char*> imgmembufs;
+    std::unordered_map<int, int> imgmembufsizs;
+    std::unordered_map<int, R3D_Mesh> surfs;
+    std::unordered_map<int, R3D_Material> matSurfs;
 
     bool once = false;
     bool datachange = false;
+
+    // TODO: Full res colormap
+    std::vector<ImColor> cols = {
+      ImColor(0.7f, 0.7f, 0.7f, 1.0f),
+      ImColor(1.0f, 0.0f, 0.0f, 1.0f),
+      ImColor(1.0f, 0.6471f, 0.0f),
+      ImColor(1.0f, 1.0f, 0.0f),
+      ImColor(0.0f, 1.0f, 0.0f, 1.0f),
+      ImColor(0.0f, 1.0f, 1.0f, 1.0f),
+      ImColor(0.0f, 0.0f, 1.0f, 1.0f),
+      ImColor(0.505f, 0.101f, 0.909f,1.0f),
+      ImColor(0.5f, 0.0f, 1.0f, 1.0f),
+      ImColor(0.5686f, 0.3216f, 1.0f, 1.0f)
+    };
+    std::vector<float> valcols = {
+      380.0f,
+      440.0f,
+      495.0f,
+      520.0f,
+      555.0f,
+      610.0f,
+      645.0f,
+      730.0f,
+      790.0f,
+    };
 };

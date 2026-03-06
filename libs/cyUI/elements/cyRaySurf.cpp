@@ -105,7 +105,6 @@ CYRETCODE CyRaySurf::update()
       DrawLine3D({-6, 0, 0}, {6, 0, 0}, {128, 128, 128, 255});
       DrawLine3D({0, 0, -6}, {0, 0, 6}, {128, 128, 128, 255});
     cam.EndMode();
-    DrawFPS(10, 10);
   view.EndMode();
 
   rlImGuiImageRenderTextureFit(&view, true);

@@ -73,7 +73,7 @@ int main()
 
     CySpectralRaySurf specsurf{"test", "", "", "", ImVec2(607, 460)};
     specsurf.setInitialPos(ImVec2(1239, 500));
-    specsurf.loadSurf();
+    specsurf.loadSurfs();
     cy.addElement("specsurf", &specsurf);
 
     CySerialCombo leveladc{"Laser level device"};

@@ -6,6 +6,7 @@
 #include "r3d/r3d_mesh.h"
 #include "raylib.h"
 #include "util/center.h"
+#include "util/colors.h"
 #include <cstdlib>
 #include <iostream>
 #include <rlImGui.h>
@@ -85,13 +86,18 @@ CYRETCODE CySpectralRaySurf::update()
     once = false;
   }
 
-  updateSurf();
+  updateSurfs();
 
   view.BeginMode();
     ClearBackground(BLACK);
     R3D_BeginEx(view, cam);
-      R3D_DrawMesh(surf, matSurf, {0, 0, 0}, 1.0f);
-      
+      for (int i = 0; i < zdatas.size(); i++)
+      {
+        Vector3 pos{(float)i, 0, 0};
+        R3D_DrawMesh(surfs[i], matSurfs[i], pos, 1+(1.0f/20*i));
+      }
+      // R3D_DrawMesh(surfs[0], matSurfs[0], {0, 0, 0}, 1.0f);
+
       // R3D_DrawMeshEx(surf, matSurf, {0, 0, 0}, QuaternionFromAxisAngle({0, 1, 0}, 3.1416/2), {1, 1, 1});
     R3D_End();
   view.EndMode();
@@ -103,6 +109,7 @@ CYRETCODE CySpectralRaySurf::update()
       DrawLine3D({-6, 0, 0}, {6, 0, 0}, {128, 128, 128, 255});
       DrawLine3D({0, 0, -6}, {0, 0, 6}, {128, 128, 128, 255});
     cam.EndMode();
+    DrawFPS(10, 10);
   view.EndMode();
 
   rlImGuiImageRenderTextureFit(&view, true);
@@ -122,39 +129,55 @@ CYRETCODE CySpectralRaySurf::extra()
   return CYRETCODE::OK;
 }
 
-void CySpectralRaySurf::loadSurf()
+void CySpectralRaySurf::loadSurfs()
 {
   lights();
-  image = raylib::Image(xn, yn, {128, 128, 128, 255});
-  imgmembuf = image.ExportToMemory(".png", &imgmembufsiz);
-  surf = R3D_GenMeshHeightmap(image, (Vector3){10, 10, 10});
-  matSurf = R3D_MATERIAL_BASE;
-  matSurf.transparencyMode = R3D_TRANSPARENCY_ALPHA;
-  matSurf.albedo.color = (Color){255, 0, 0, 196};
-  matSurf.albedo = R3D_LoadAlbedoMapFromMemory(".png", imgmembuf, imgmembufsiz, RED);
-  matSurf.orm.occlusion = 1.0f;
-  matSurf.orm.roughness = 0.2f;
-  matSurf.orm.metalness = 0.2f;
+  for (int i = 0; i < zdatas.size()+1; i++)
+  {
+    images[i] = raylib::Image(xn, yn, {128, 128, 128, 255});
+    imgmembufs[i] = images[i].ExportToMemory(".png", &imgmembufsizs[i]);
+    surfs[i] = R3D_GenMeshHeightmap(images[i], (Vector3){10, 10, 10});
+    matSurfs[i] = R3D_MATERIAL_BASE;
+    matSurfs[i].transparencyMode = R3D_TRANSPARENCY_ALPHA;
+    ImColor imcol = unevencolmap(440+(i*10), cols, valcols);
+    Color col{(unsigned char)(imcol.Value.x*255), (unsigned char)(imcol.Value.y*255), (unsigned char)(imcol.Value.z*255), 80};
+    matSurfs[i].albedo.color = col;
+    matSurfs[i].albedo = R3D_LoadAlbedoMapFromMemory(".png", imgmembufs[i], imgmembufsizs[i], col);
+    matSurfs[i].orm.occlusion = 1.0f;
+    matSurfs[i].orm.roughness = 0.2f;
+    matSurfs[i].orm.metalness = 0.2f;
+  }
 }
 
-void CySpectralRaySurf::updateSurf()
+void CySpectralRaySurf::updateSurfs()
 {
   if (!datachange) return;
 
-  image = raylib::Image(xn, yn, {128, 128, 128, 255});
-
-  for (int x = 0; x < xn; x++)
+  for (int i = 0; i < zdatas.size(); i++)
   {
-    for (int y = 0; y < yn; y++)
-    {
-      unsigned char v = ((int)((zdatas[0][y][x]/zmax)*255)) % 256;
-      image.DrawPixel(x, y, Color{v ,v , v, 255});
-    }
-  }
+    images[i] = raylib::Image(xn, yn, {128, 128, 128, 255});
 
-  imgmembuf = image.ExportToMemory(".png", &imgmembufsiz);
-  surf = R3D_GenMeshHeightmap(image, (Vector3){10, 10, 10});
-  matSurf.albedo = R3D_LoadAlbedoMapFromMemory(".png", imgmembuf, imgmembufsiz, RED);
+    for (int x = 0; x < xn; x++)
+    {
+      for (int y = 0; y < yn; y++)
+      {
+        unsigned char v = ((int)((zdatas[i][y][x]/zmax)*255)) % 256;
+        images[i].DrawPixel(x, y, Color{v ,v , v, 255});
+      }
+    }
+
+    imgmembufs[i] = images[i].ExportToMemory(".png", &imgmembufsizs[i]);
+    surfs[i] = R3D_GenMeshHeightmap(images[i], (Vector3){10, 10, 10});
+    matSurfs[i] = R3D_MATERIAL_BASE;
+    matSurfs[i].transparencyMode = R3D_TRANSPARENCY_ALPHA;
+    ImColor imcol = unevencolmap(440+(i*30), cols, valcols);
+    Color col{(unsigned char)(imcol.Value.x*255), (unsigned char)(imcol.Value.y*255), (unsigned char)(imcol.Value.z*255), 80};
+    matSurfs[i].albedo.color = col;
+    matSurfs[i].albedo = R3D_LoadAlbedoMapFromMemory(".png", imgmembufs[i], imgmembufsizs[i], col);
+    matSurfs[i].orm.occlusion = 1.0f;
+    matSurfs[i].orm.roughness = 0.2f;
+    matSurfs[i].orm.metalness = 0.2f;
+  }
   datachange = false;
 }
 
