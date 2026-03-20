@@ -1,33 +1,63 @@
-#include "cyMenuBar.h"
+#include "cySerialMenuBar.h"
 #include "cyRETCODE.h"
 #include <serial_cpp/serial.h>
 #include <exception>
 #include <imgui.h>
 #include <iostream>
 
-CyMenubar::CyMenubar()
+CySerialMenubar::CySerialMenubar()
 {
   
 }
 
-void CyMenubar::setDevices(std::vector<serial_cpp::PortInfo> devs)
+void CySerialMenubar::setDevices(std::vector<serial_cpp::PortInfo> devs)
 {
   devicesActive = devs;
 }
 
-void CyMenubar::setSerialP(serial_cpp::Serial* sp)
+void CySerialMenubar::setSerialPort(serial_cpp::Serial* sp)
 {
-  serialp = sp;
+  serialPort = sp;
 }
 
-CYRETCODE CyMenubar::update()
+CYRETCODE CySerialMenubar::render()
+{
+  return update();
+}
+
+CYRETCODE CySerialMenubar::update()
 {
   CYRETCODE r = CYRETCODE::OK;
+
+  if (devicesActive.size() <= 1 && !noPortsCont)
+  {
+    ImGui::OpenPopup("Warning");
+  }
+
+  if (ImGui::BeginPopupModal("Warning", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+  {
+    ImGui::Text("No active serial devices detected\nContinue?");
+
+    if (ImGui::Button("OK"))
+    {
+      noPortsCont = true;
+      ImGui::CloseCurrentPopup();
+    }
+    
+    ImGui::SameLine();
+    if (ImGui::Button("Re-Scan"))
+    {
+      r = CYRETCODE::NO_PORTS;
+      ImGui::CloseCurrentPopup();
+    }
+
+    ImGui::EndPopup();
+  }
 
   if (ImGui::BeginMainMenuBar())
   {
       bool wasdisabled = false;
-      if (!isportsel || serialp->isOpen())
+      if (!isPortSelected || serialPort->isOpen())
       {
         ImGui::BeginDisabled(true);
         wasdisabled = true;
@@ -36,25 +66,14 @@ CYRETCODE CyMenubar::update()
       if (ImGui::Button("Connect"))
       {
         try {
-          serialp->setPort(devicesActive[portcombosel].port);
-          serialp->setBaudrate(115200);
-          serialp->setTimeout(serto);
-          serialp->open();
-
-          // std::string total = "";
-          // while (serialp->available() > 0)
-          // {
-          //   std::string t;
-          //   serialp->read(t);
-          //   total += t;
-          // }
-
-          // std::cout << total << std::endl;
-
+          serialPort->setPort(devicesActive[portComboSelection].port);
+          serialPort->setBaudrate(115200);
+          serialPort->setTimeout(serialTimeout);
+          serialPort->open();
         } catch (std::exception &e) {
           ImGui::OpenPopup("Error");
-          ee = true;
-          et = std::string(e.what());
+          exceptexists = true;
+          exceptext = std::string(e.what());
           std::cerr << e.what() << std::endl;
         }
       }
@@ -63,13 +82,13 @@ CYRETCODE CyMenubar::update()
       ImGui::SetNextWindowSize(ImVec2(400, -1), ImGuiCond_Appearing);
       if (ImGui::BeginPopupModal("Error", NULL, ImGuiWindowFlags_AlwaysAutoResize))
       {
-        ImGui::TextWrapped("%s", et.c_str());
+        ImGui::TextWrapped("%s", exceptext.c_str());
 
         if (ImGui::Button("OK"))
         {
           ImGui::CloseCurrentPopup();
-          ee = false;
-          et = "";
+          exceptexists = false;
+          exceptext = "";
         }
         
         ImGui::EndPopup();
@@ -81,23 +100,22 @@ CYRETCODE CyMenubar::update()
         wasdisabled = false;
       }
 
-      if (serialp->isOpen())
+      if (serialPort->isOpen())
       {
         ImGui::BeginDisabled(true);
         wasdisabled = true;
       }
       
-      ImGui::SetNextItemWidth(600);
       if (ImGui::BeginCombo("Port", 
-        portcombosel < 0 || portcombosel > devicesActive.size() ? "None" : devicesActive[portcombosel].port.c_str()))
+        portComboSelection < 0 || portComboSelection > devicesActive.size() ? "None" : devicesActive[portComboSelection].port.c_str()))
       {
         int i = 0;
         for (serial_cpp::PortInfo pi : devicesActive)
         {
           if(ImGui::Selectable(pi.port.c_str()))
           {
-            portcombosel = i;
-            isportsel = true;
+            portComboSelection = i;
+            isPortSelected = true;
             break;
           }
           i++;
@@ -109,8 +127,8 @@ CYRETCODE CyMenubar::update()
       if (ImGui::Button("Refresh"))
       {
         r = CYRETCODE::NO_PORTS;
-        portcombosel = -1;
-        isportsel = false;
+        portComboSelection = -1;
+        isPortSelected = false;
       }
 
       if (wasdisabled)
@@ -119,12 +137,9 @@ CYRETCODE CyMenubar::update()
         wasdisabled = false;
       }
 
-      ImGui::SameLine();
-      ImGui::Text("   - GRBL Device");
-
-      ImGui::SameLine(ImGui::GetWindowWidth() - (ImGui::CalcTextSize("Reset").x * 2 + ImGui::CalcTextSize("Disconnect").x));
+      ImGui::SameLine(ImGui::GetWindowWidth() - (ImGui::CalcTextSize("Reset").x + ImGui::CalcTextSize("Disconnect").x * 2));
       
-      if (!isportsel || !serialp->isOpen())
+      if (!isPortSelected || !serialPort->isOpen())
       {
         ImGui::BeginDisabled(true);
         wasdisabled = true;
@@ -132,7 +147,7 @@ CYRETCODE CyMenubar::update()
 
       if (ImGui::Button("Disconnect"))
       {
-        serialp->close();
+        serialPort->close();
       }
 
       if (wasdisabled)
@@ -146,6 +161,7 @@ CYRETCODE CyMenubar::update()
         if (ImGui::MenuItem("Yes"))
         {
           std::cout << "Reseting\n";
+          r = CYRETCODE::RESETALL;
         }
         ImGui::MenuItem("No");
 

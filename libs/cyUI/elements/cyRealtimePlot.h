@@ -32,20 +32,23 @@ struct ScrollingBuffer {
 class CyRealtimePlot : public CyElement
 {
   public:
-    CyRealtimePlot();
-    CyRealtimePlot(std::string ylabel, std::string xlabel, std::string title);
-    CYRETCODE update() override;
+    CyRealtimePlot(std::string name, std::string ylabel, std::string xlabel);
     void addPoint(float x, float y);
 
   private:
+    CYRETCODE update() override;
+
     ScrollingBuffer data;
+
     std::string ylabel;
     std::string xlabel;
-    std::string title;
+
     float ymin = 0.0f;
     float ymax = 0.0f;
     float range = 10.0f;
     float lastx = 0.0f;
+
     bool acdata = false;
+    
     float yspan = std::abs((!acdata ? 1.0f : ymax) - ymin);
 };

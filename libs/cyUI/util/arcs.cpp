@@ -6,16 +6,9 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include "colors.h"
 
-ImColor lerp2color(ImColor c1, ImColor c2, float fact)
-{
-  return ImColor(
-    (1.0f - fact)*c1.Value.x  +  fact*c2.Value.x,
-    (1.0f - fact)*c1.Value.y  +  fact*c2.Value.y,
-    (1.0f - fact)*c1.Value.z  +  fact*c2.Value.z,
-    (1.0f - fact)*c1.Value.w  +  fact*c2.Value.w
-  );
-}
+// TODO: Use custom poly instead of thick line
 
 void gradientArc2col(float radius, float thickness,
                  float angleini, float anglefin,
@@ -147,9 +140,20 @@ void numeratedArc(float radius, float thickness,
         sinf(angle) * (radius - tickheight) + (absToRel(center).y)
       );
 
+
       if (tpos.x > absToRel(center).x)
       {
-        tpos.x -= ImGui::CalcTextSize(text.c_str()).x;
+        if (std::abs(tpos.x - absToRel(center).x) < 30.0f)
+        {
+          tpos.x -= ImGui::CalcTextSize(text.c_str()).x / 2.0f;
+        } else {
+          tpos.x -= ImGui::CalcTextSize(text.c_str()).x;
+        }
+      } else {
+        if (std::abs(tpos.x - absToRel(center).x) < 30.0f)
+        {
+          tpos.x -= ImGui::CalcTextSize(text.c_str()).x / 2.0f;
+        }
       }
 
       ImGui::SetCursorPos(tpos);

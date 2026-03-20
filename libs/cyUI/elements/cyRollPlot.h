@@ -39,22 +39,18 @@ struct RollingBuffer {
 class CyRollPlot : public CyElement
 {
   public:
-    CyRollPlot();
-    CyRollPlot(std::string ylabel, std::string xlabel, std::string title);
+    CyRollPlot(std::string name, std::string ylabel, std::string xlabel);
     CYRETCODE update() override;
     void addPoint(float x, float y);
-    void setPos(ImVec2 p);
 
   private:
     RollingBuffer data;
     std::string ylabel;
     std::string xlabel;
-    std::string title;
     float ymin = 0.0f;
     float ymax = 0.0f;
     float range = 1000.0f;
     float lastx = 0.0f;
     bool acdata = false;
     float yspan = std::abs((!acdata ? 1.0f : ymax) - ymin);
-    ImVec2 iniPos = ImVec2(5, 375);
 };
